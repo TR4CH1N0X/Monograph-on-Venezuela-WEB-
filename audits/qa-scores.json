@@ -1,0 +1,44 @@
+{
+  "auditDate": "2026-12-25",
+  "framework": "Next.js 15.5.31 (App Router SSG)",
+  "staticPagesGenerated": 315,
+  "firstLoadJsSharedKb": 103,
+  "lighthouseExecuted": false,
+  "lighthouseNote": "No ejecutado contra URL desplegada ni Chromium headless en este entorno; pendiente correr tras deploy en Vercel.",
+  "scores": {
+    "rendimiento": null,
+    "seo": 9,
+    "accesibilidad": 8,
+    "diseno": 9,
+    "mobile": 8,
+    "contenido": 7,
+    "conversion": 7
+  },
+  "verdict": "APROBADO_CON_PENDIENTES_DE_CONTENIDO_Y_DEPLOY",
+  "flags": [
+    {
+      "severity": "red",
+      "area": "contenido",
+      "description": "69 de los 72 volúmenes MDX tienen lugares y coordenadas verificados, pero aún no cuentan con fotografías reales propias ('a validar').",
+      "fix": "Incorporar progresivamente fotografías reales en public/images/ y actualizar hero/fotos/validationStatus en content/volumes/*.mdx."
+    },
+    {
+      "severity": "red",
+      "area": "conversion",
+      "description": "Las integraciones externas de producción (Umami, n8n, Mautic) no tienen variables de entorno activas en local.",
+      "fix": "Configurar NEXT_PUBLIC_UMAMI_WEBSITE_ID, NEXT_PUBLIC_UMAMI_SCRIPT_URL, N8N_LEAD_WEBHOOK_URL y MAUTIC_BASE_URL en Vercel."
+    },
+    {
+      "severity": "yellow",
+      "area": "rendimiento",
+      "description": "Métricas Core Web Vitals (LCP, CLS, TBT, INP) pendientes de medición real con Lighthouse post-deploy.",
+      "fix": "Ejecutar lighthouse https://monograph-on-venezuela.vercel.app/ --output=json --output-path=./audits/home.json tras desplegar."
+    },
+    {
+      "severity": "green",
+      "area": "build",
+      "description": "BOM UTF-8 detectado en package.json al iniciar next build (resuelto en Loop 1).",
+      "fix": "Corregido eliminando los bytes EF BB BF de package.json."
+    }
+  ]
+}

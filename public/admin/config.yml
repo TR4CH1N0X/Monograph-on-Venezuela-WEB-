@@ -1,0 +1,60 @@
+backend:
+  name: github
+  repo: TR4CH1N0X/Monograph-on-Venezuela-WEB-
+  branch: main
+
+local_backend: true
+
+media_folder: "public/images"
+public_folder: "/images"
+
+collections:
+  - name: "volumes"
+    label: "Volúmenes (72)"
+    folder: "content/volumes"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Título", name: "title", widget: "string" }
+      - { label: "Estado / Entidad", name: "estado", widget: "string" }
+      - { label: "Volumen (1-3)", name: "vol", widget: "number", value_type: "int", min: 1, max: 3 }
+      - { label: "Zona / Localidad", name: "zona", widget: "string" }
+      - { label: "Slug", name: "slug", widget: "string" }
+      - { label: "Coordenadas", name: "coordenadas", widget: "string" }
+      - { label: "Estado de validación", name: "validationStatus", widget: "select", options: ["verificado", "a validar"], default: "a validar" }
+      - { label: "Resumen ejecutivo (<30s)", name: "excerpt", widget: "text" }
+      - { label: "Lugares (5 a 7 reales)", name: "lugares", widget: "list" }
+      - { label: "Materiales", name: "materiales", widget: "list" }
+      - { label: "Imagen Hero (o 'a validar')", name: "hero", widget: "string", default: "a validar" }
+      - { label: "Galería (3 fotos)", name: "fotos", widget: "list" }
+      - { label: "Ruta sugerida", name: "route", widget: "text" }
+      - { label: "Contenido MDX", name: "body", widget: "markdown" }
+
+  - name: "chapters"
+    label: "Capítulos Especiales (Caracas)"
+    folder: "content/chapters"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Número", name: "num", widget: "string" }
+      - { label: "Título", name: "title", widget: "string" }
+      - { label: "Referencia de volumen", name: "volumeRef", widget: "string" }
+      - { label: "Coordenadas", name: "coordinates", widget: "string" }
+      - { label: "Introducción", name: "intro", widget: "text" }
+      - { label: "Materiales", name: "material", widget: "string" }
+      - { label: "Luz", name: "light", widget: "string" }
+      - { label: "Imagen Hero", name: "heroImg", widget: "string" }
+      - { label: "Contenido MDX", name: "body", widget: "markdown" }
+
+  - name: "routes"
+    label: "Rutas Históricas"
+    folder: "content/routes"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nombre de la ruta", name: "title", widget: "string" }
+      - { label: "Slug", name: "slug", widget: "string" }
+      - { label: "Duración estimada", name: "duration", widget: "string" }
+      - { label: "Perfil objetivo", name: "audience", widget: "string" }
+      - { label: "Volúmenes incluidos", name: "volumes", widget: "list" }
+      - { label: "Descripción", name: "body", widget: "markdown" }

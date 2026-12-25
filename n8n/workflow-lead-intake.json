@@ -1,0 +1,112 @@
+{
+  "name": "Lead Intake — Venezuela Interiores x Monograph on Venezuela",
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Webhook Formulario Volumen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 260],
+      "parameters": {
+        "path": "lead-monograph",
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "validate",
+      "name": "Validar Email y Volumen",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [400, 260],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@",
+              "operator": { "type": "string", "operation": "contains" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mautic",
+      "name": "Segmentar en Mautic por Entidad/Volumen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [660, 180],
+      "parameters": {
+        "url": "={{ $env.MAUTIC_BASE_URL }}/api/contacts/new",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "email", "value": "={{ $json.body.email }}" },
+            { "name": "tags", "value": "={{ [$json.body.estado, $json.body.volumeSlug, $json.body.profile] }}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sheets",
+      "name": "Registrar en Google Sheets / Notion",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [900, 180],
+      "parameters": {
+        "operation": "append",
+        "documentId": "={{ $env.GOOGLE_SHEET_ID }}",
+        "sheetName": "Leads_Monograph"
+      }
+    },
+    {
+      "id": "email_sequence",
+      "name": "Disparar Secuencia 3 Correos (Ruta, Historia, CTA Viaje)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [900, 340],
+      "parameters": {
+        "url": "={{ $env.MAUTIC_BASE_URL }}/api/campaigns/1/contact/{{ $json.contact.id }}/add",
+        "method": "POST"
+      }
+    },
+    {
+      "id": "umami_event",
+      "name": "Notificar Evento en Umami",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1140, 260],
+      "parameters": {
+        "url": "={{ $env.UMAMI_API_URL }}/api/send",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "type", "value": "event" },
+            { "name": "payload.name", "value": "lead_confirmed" },
+            { "name": "payload.data.volume", "value": "={{ $json.body.volumeSlug }}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Formulario Volumen": {
+      "main": [[{ "node": "Validar Email y Volumen", "type": "main", "index": 0 }]]
+    },
+    "Validar Email y Volumen": {
+      "main": [[{ "node": "Segmentar en Mautic por Entidad/Volumen", "type": "main", "index": 0 }], []]
+    },
+    "Segmentar en Mautic por Entidad/Volumen": {
+      "main": [[
+        { "node": "Registrar en Google Sheets / Notion", "type": "main", "index": 0 },
+        { "node": "Disparar Secuencia 3 Correos (Ruta, Historia, CTA Viaje)", "type": "main", "index": 0 }
+      ]]
+    },
+    "Disparar Secuencia 3 Correos (Ruta, Historia, CTA Viaje)": {
+      "main": [[{ "node": "Notificar Evento en Umami", "type": "main", "index": 0 }]]
+    }
+  }
+}
